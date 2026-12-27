@@ -111,7 +111,7 @@ export function SiteHeader() {
 
       {mobileOpen && (
         <div className="fixed top-[68px] left-0 right-0 z-30 lg:hidden max-h-[calc(100dvh-68px)] overflow-y-auto overscroll-contain bg-[var(--surface-elevated)] border-b border-[var(--border)] px-6 py-4 text-[var(--ink)]">
-          <nav className="flex flex-col divide-y divide-[var(--border)]">
+          <nav aria-label="Mobile navigation" className="flex flex-col divide-y divide-[var(--border)]">
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}

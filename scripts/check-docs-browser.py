@@ -156,7 +156,8 @@ def check_header_breakpoints(page, origin):
 
 def check_header_menu(page, origin):
     menu = page.get_by_role("button", name="Toggle navigation menu")
-    for width, height in ((390, 480), (844, 390), (667, 375)):
+    # 320 CSS px is equivalent to a 640px-wide viewport at 200% zoom.
+    for width, height in ((320, 400), (390, 480), (844, 390), (667, 375)):
         page.goto(origin + "/quickstart/")
         page.set_viewport_size({"width": width, "height": height})
         check_width(page)
@@ -173,11 +174,17 @@ def check_header_menu(page, origin):
         panel_box = panel.bounding_box()
         if not panel_box or panel_box["y"] + panel_box["height"] > height + 1:
             raise AssertionError(f"Mobile menu extends past {height}px: {panel_box}")
-        last = panel.get_by_role("link", name="GitHub", exact=True)
-        last.evaluate("el => el.scrollIntoView({block: 'end', behavior: 'instant'})")
-        last.focus()
-        expect(last).to_be_focused()
-        check_inside(last, width, height, f"Last mobile menu link at {width}x{height}", top=68)
+        mobile_nav = panel.get_by_role("navigation", name="Mobile navigation")
+        expect(mobile_nav).to_be_visible()
+        links = mobile_nav.get_by_role("link")
+        if links.count() == 0:
+            raise AssertionError("Mobile navigation has no links")
+        expect(menu).to_be_focused()
+        for link in links.all():
+            page.keyboard.press("Tab")
+            expect(link).to_be_focused()
+            check_inside(link, width, height, f"Focused mobile link at {width}x{height}", top=68)
+        check_width(page)
 
 
 def run(origin):
